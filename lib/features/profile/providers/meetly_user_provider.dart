@@ -5,6 +5,8 @@ import '../../../core/config/appConfig.dart';
 import '../models/meetly_user_model.dart';
 import '../repo/profile_repo.dart';
 
+final profileLoadingProvider = StateProvider<bool>((ref) => false);
+
 final meetlyUserProvider =
     StateNotifierProvider<MeetlyUserNotifier, MeetlyUserModel>(
   (ref) => MeetlyUserNotifier(ref),
@@ -21,9 +23,14 @@ class MeetlyUserNotifier extends StateNotifier<MeetlyUserModel> {
         );
 
   Future<MeetlyUserModel> loadProfile() async {
-    final profile = await _ref.read(profileRepoProvider).fetchCurrentUser();
-    state = profile;
-    return profile;
+    _ref.read(profileLoadingProvider.notifier).state = true;
+    try {
+      final profile = await _ref.read(profileRepoProvider).fetchCurrentUser();
+      state = profile;
+      return profile;
+    } finally {
+      _ref.read(profileLoadingProvider.notifier).state = false;
+    }
   }
 
   /// Step 2 One-Shot Onboarding:

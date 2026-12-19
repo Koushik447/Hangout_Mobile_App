@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/helper/snack_bar_helper.dart';
 import '../../profile/providers/meetly_user_provider.dart';
 import '../models/hangout_model.dart';
 import '../providers/hangouts_provider.dart';
@@ -189,10 +190,9 @@ class HangoutsScreen extends ConsumerWidget {
                                 .read(hangoutsProvider.notifier)
                                 .requestToJoin(items[index].id);
                             if (!ok && context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Not enough credits to join.'),
-                                ),
+                              AppSnackBar.warning(
+                                context,
+                                'Not enough credits to join.',
                               );
                             }
                           },

@@ -1,10 +1,8 @@
 import 'package:acadion_mobile_app/core/storage/secure_storage.dart';
-import 'package:acadion_mobile_app/features/owner/dashboard/domain/entities/owner_profile.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/api/api_response.dart';
 import '../../../../core/helper/log.dart';
-import '../../../owner/dashboard/data/models/owner_profile_model.dart';
 import '../../domain/i_repos/i_auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../models/owner_models.dart';
@@ -64,27 +62,4 @@ class AuthRepositoryImpl implements IAuthRepository {
       return ApiResponse.error("An unexpected error occurred: $e");
     }
   }
-
-  @override
-  Future<ApiResponse<OwnerProfile>> getMe() async {
-    try {
-      final response = await _remoteDataSource.getMe();
-      final data = response.data;
-
-      if (data['status'] == true) {
-        // Your JSON has result as a list: "result": [{...}]
-        return ApiResponse.success(
-            data,
-            mapper: (resultList) => OwnerProfileModel.fromJson(resultList[0])
-        );
-      }
-      return ApiResponse.error(data['message'] ?? "Failed to fetch profile");
-    } on DioException catch (e) {
-      return ApiResponse.error(e.response?.data['message'] ?? "Connection Error");
-    } catch (e) {
-      return ApiResponse.error("Something went wrong: $e");
-    }
-  }
-
-
 }

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
 import '../../../core/config/appConfig.dart';
+import '../../../core/helper/snack_bar_helper.dart';
 import '../../../core/router/app_router.dart';
 import '../models/legal_document_type.dart';
 import '../providers/meetly_auth_provider.dart';
@@ -72,9 +73,7 @@ class _MeetlyOtpScreenState extends ConsumerState<MeetlyOtpScreen>
       setState(() => _attemptsLeft--);
       _startResendTimer();
       _startSmsListener();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('New code sent to $phone')),
-      );
+      AppSnackBar.success(context, 'New code sent to $phone');
     }
   }
 
@@ -128,9 +127,7 @@ class _MeetlyOtpScreenState extends ConsumerState<MeetlyOtpScreen>
 
   Future<void> _submit() async {
     if (!_acceptedTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please accept the terms to continue.')),
-      );
+      AppSnackBar.warning(context, 'Please accept the terms to continue.');
       return;
     }
     TextInput.finishAutofillContext();

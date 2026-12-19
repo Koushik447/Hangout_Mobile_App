@@ -5,12 +5,14 @@ class MeetlyPhotoItem {
   final String url;
   final String thumbnailUrl;
   final int order;
+  final String moderationStatus;
 
   const MeetlyPhotoItem({
     required this.photoId,
     required this.url,
     required this.thumbnailUrl,
     required this.order,
+    this.moderationStatus = 'pending',
   });
 
   factory MeetlyPhotoItem.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class MeetlyPhotoItem {
       url: url,
       thumbnailUrl: json['thumbnail_url']?.toString() ?? url,
       order: (json['order'] as num?)?.toInt() ?? 0,
+      moderationStatus: json['moderation_status']?.toString() ?? 'pending',
     );
   }
 
@@ -31,8 +34,43 @@ class MeetlyPhotoItem {
       };
 }
 
+class DiscoveryPreferencesModel {
+  final int minAge;
+  final int maxAge;
+  final int maxDistanceKm;
+  final bool pauseDiscovery;
+  final bool incognito;
+
+  const DiscoveryPreferencesModel({
+    this.minAge = 21,
+    this.maxAge = 32,
+    this.maxDistanceKm = 25,
+    this.pauseDiscovery = false,
+    this.incognito = false,
+  });
+
+  factory DiscoveryPreferencesModel.fromJson(Map<String, dynamic> json) {
+    return DiscoveryPreferencesModel(
+      minAge: (json['min_age'] as num?)?.toInt() ?? 21,
+      maxAge: (json['max_age'] as num?)?.toInt() ?? 32,
+      maxDistanceKm: (json['max_distance_km'] as num?)?.toInt() ?? 25,
+      pauseDiscovery: json['pause_discovery'] as bool? ?? false,
+      incognito: json['incognito'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'min_age': minAge,
+        'max_age': maxAge,
+        'max_distance_km': maxDistanceKm,
+        'pause_discovery': pauseDiscovery,
+        'incognito': incognito,
+      };
+}
+
 class MeetlyUserModel {
   final String id;
+  final String userId;
   final String firstName;
   final int age;
   final String dateOfBirth;
@@ -48,10 +86,12 @@ class MeetlyUserModel {
   final String avatarAsset;
   final List<String> photos;
   final List<MeetlyPhotoItem> uploadedPhotos;
+  final DiscoveryPreferencesModel discoveryPreferences;
   final List<Color> avatarGradient;
 
   const MeetlyUserModel({
     required this.id,
+    this.userId = '',
     required this.firstName,
     required this.age,
     required this.dateOfBirth,
@@ -67,12 +107,14 @@ class MeetlyUserModel {
     required this.avatarAsset,
     required this.photos,
     this.uploadedPhotos = const [],
+    this.discoveryPreferences = const DiscoveryPreferencesModel(),
     required this.avatarGradient,
   });
 
   factory MeetlyUserModel.empty() {
     return const MeetlyUserModel(
       id: '',
+      userId: '',
       firstName: '',
       age: 18,
       dateOfBirth: '',
@@ -88,6 +130,7 @@ class MeetlyUserModel {
       avatarAsset: '',
       photos: [],
       uploadedPhotos: [],
+      discoveryPreferences: DiscoveryPreferencesModel(),
       avatarGradient: [Color(0xFFE79A85), Color(0xFFC34A64)],
     );
   }
@@ -95,7 +138,8 @@ class MeetlyUserModel {
   /// Default dummy user for local testing when Appconfig.useDummyData is true.
   factory MeetlyUserModel.dummy() {
     return const MeetlyUserModel(
-      id: 'dummy_user_001',
+      id: 'dummy_profile_001',
+      userId: 'dummy_user_001',
       firstName: 'Ananya',
       age: 26,
       dateOfBirth: '14 / 03 / 2000',
@@ -115,6 +159,7 @@ class MeetlyUserModel {
         'assets/images/female_meera.jpg',
       ],
       uploadedPhotos: [],
+      discoveryPreferences: DiscoveryPreferencesModel(),
       avatarGradient: [Color(0xFFE79A85), Color(0xFFC34A64)],
     );
   }
@@ -126,13 +171,16 @@ class MeetlyUserModel {
         .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
 
-    final photoUrls = rawPhotos.map((p) => p.url).where((u) => u.isNotEmpty).toList();
+    final photoUrls =
+        rawPhotos.map((p) => p.url).where((u) => u.isNotEmpty).toList();
     final apiDob = json['date_of_birth']?.toString() ?? '';
     final uiDob = _isoToUiDob(apiDob);
     final age = _ageFromIsoDob(apiDob) ?? (json['age'] as num?)?.toInt() ?? 18;
+    final prefsJson = json['discovery_preferences'];
 
     return MeetlyUserModel(
-      id: json['user_id']?.toString() ?? json['id']?.toString() ?? '',
+      id: json['id']?.toString() ?? '',
+      userId: json['user_id']?.toString() ?? '',
       firstName: json['display_name']?.toString() ?? '',
       age: age,
       dateOfBirth: uiDob,
@@ -152,6 +200,9 @@ class MeetlyUserModel {
       avatarAsset: photoUrls.isNotEmpty ? photoUrls.first : '',
       photos: photoUrls,
       uploadedPhotos: rawPhotos,
+      discoveryPreferences: prefsJson is Map<String, dynamic>
+          ? DiscoveryPreferencesModel.fromJson(prefsJson)
+          : const DiscoveryPreferencesModel(),
       avatarGradient: const [Color(0xFFE79A85), Color(0xFFC34A64)],
     );
   }
@@ -198,6 +249,7 @@ class MeetlyUserModel {
 
   MeetlyUserModel copyWith({
     String? id,
+    String? userId,
     String? firstName,
     int? age,
     String? dateOfBirth,
@@ -213,10 +265,12 @@ class MeetlyUserModel {
     String? avatarAsset,
     List<String>? photos,
     List<MeetlyPhotoItem>? uploadedPhotos,
+    DiscoveryPreferencesModel? discoveryPreferences,
     List<Color>? avatarGradient,
   }) {
     return MeetlyUserModel(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       firstName: firstName ?? this.firstName,
       age: age ?? this.age,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
@@ -232,6 +286,7 @@ class MeetlyUserModel {
       avatarAsset: avatarAsset ?? this.avatarAsset,
       photos: photos ?? this.photos,
       uploadedPhotos: uploadedPhotos ?? this.uploadedPhotos,
+      discoveryPreferences: discoveryPreferences ?? this.discoveryPreferences,
       avatarGradient: avatarGradient ?? this.avatarGradient,
     );
   }

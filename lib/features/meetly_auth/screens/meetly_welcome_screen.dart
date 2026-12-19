@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
 import '../../../core/config/appConfig.dart';
+import '../../../core/helper/snack_bar_helper.dart';
 import '../../../core/router/app_router.dart';
 import '../models/legal_document_type.dart';
 import '../providers/meetly_auth_provider.dart';
@@ -333,9 +334,7 @@ class MeetlyWelcomeScreen extends ConsumerWidget {
             } else {
               final err = ref.read(meetlyAuthProvider).error;
               if (err != null) {
-                ScaffoldMessenger.of(sheetCtx).showSnackBar(
-                  SnackBar(content: Text(err)),
-                );
+                AppSnackBar.error(sheetCtx, err);
               }
             }
           },
@@ -356,9 +355,7 @@ class MeetlyWelcomeScreen extends ConsumerWidget {
             } else {
               final err = ref.read(meetlyAuthProvider).error;
               if (err != null) {
-                ScaffoldMessenger.of(sheetCtx).showSnackBar(
-                  SnackBar(content: Text(err)),
-                );
+                AppSnackBar.error(sheetCtx, err);
               }
             }
           },
@@ -417,15 +414,16 @@ class _PhoneInputSheetState extends State<_PhoneInputSheet> {
       final hint = await SmsAutoFill().hint;
       if (!mounted) return;
       if (hint != null && hint.isNotEmpty) {
-        _controller.text = hint;
-        _controller.selection = TextSelection.collapsed(offset: hint.length);
+        final normalized = MeetlyAuthRepo.normalizeE164(hint);
+        _controller.text = normalized;
+        _controller.selection =
+            TextSelection.collapsed(offset: normalized.length);
       }
     } catch (_) {
       if (!silent && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('SIM phone hint unavailable on this device.'),
-          ),
+        AppSnackBar.info(
+          context,
+          'SIM phone hint unavailable on this device.',
         );
       }
     }

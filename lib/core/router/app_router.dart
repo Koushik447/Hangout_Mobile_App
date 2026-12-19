@@ -31,5 +31,6 @@ class AppRouter {
   static const String chatDetail = "/chat-detail";
   static const String buyCredits = "/buy-credits";
   static const String legalDocument = "/legal-document";
+  static const String interestsSetup = "/interests-setup";
   static const String error = '/error';
 }

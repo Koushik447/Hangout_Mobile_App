@@ -16,7 +16,16 @@ class MeetlyAuthRepo {
 
   /// Normalizes a phone string into E.164 format (e.g. `+919876543210`).
   static String normalizeE164(String raw) {
-    final cleaned = raw.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    var cleaned = raw.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    if (cleaned.startsWith('+191') && cleaned.length == 14) {
+      return '+91${cleaned.substring(4)}';
+    }
+    if (cleaned.startsWith('191') && cleaned.length == 13) {
+      return '+91${cleaned.substring(3)}';
+    }
+    if (cleaned.startsWith('0') && cleaned.length == 11) {
+      return '+91${cleaned.substring(1)}';
+    }
     if (cleaned.startsWith('+')) return cleaned;
     if (cleaned.length == 10) return '+91$cleaned';
     return '+$cleaned';

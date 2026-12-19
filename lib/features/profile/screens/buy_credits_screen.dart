@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/helper/snack_bar_helper.dart';
 import '../providers/meetly_user_provider.dart';
 
 class _CreditPack {
@@ -56,10 +57,9 @@ class _BuyCreditsScreenState extends ConsumerState<BuyCreditsScreen> {
   void _purchaseSelectedPack() {
     final pack = _packs[_selectedIndex];
     ref.read(meetlyUserProvider.notifier).addCredits(pack.credits);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Added ${pack.credits} credits to your account!'),
-      ),
+    AppSnackBar.success(
+      context,
+      'Added ${pack.credits} credits to your account!',
     );
     context.pop();
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/helper/snack_bar_helper.dart';
 import '../../../core/router/app_router.dart';
 import '../../meetly_auth/providers/meetly_auth_provider.dart';
 import '../providers/meetly_user_provider.dart';
@@ -16,15 +17,40 @@ class ProfileScreen extends ConsumerWidget {
   static const Color _ink = Color(0xFF1B1724);
   static const Color _muted = Color(0xFF5D5968);
 
+  Future<void> _refreshProfile(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(meetlyUserProvider.notifier).loadProfile();
+    } catch (e) {
+      if (context.mounted) {
+        AppSnackBar.error(context, e.toString());
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(meetlyUserProvider);
+    final isLoading = ref.watch(profileLoadingProvider);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return RefreshIndicator(
+      color: _coral,
+      backgroundColor: Colors.white,
+      onRefresh: () => _refreshProfile(context, ref),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isLoading && user.id.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 10),
+                child: LinearProgressIndicator(
+                  minHeight: 3,
+                  color: _coral,
+                  backgroundColor: Color(0xFFE7E0D7),
+                ),
+              ),
           Row(
             children: [
               const Text(
@@ -204,8 +230,15 @@ class ProfileScreen extends ConsumerWidget {
           _ProfileActionTile(
             icon: Icons.edit_outlined,
             title: 'Edit profile details',
-            subtitle: 'Photos, bio, interests & preferences',
+            subtitle: 'Photos, bio, city & preferences',
             onTap: () => context.push(AppRouter.meetlyProfileSetup),
+          ),
+          const SizedBox(height: 10),
+          _ProfileActionTile(
+            icon: Icons.interests_outlined,
+            title: 'Interests & hobbies',
+            subtitle: 'Select interests, activity style & visibility',
+            onTap: () => context.push(AppRouter.interestsSetup),
           ),
           const SizedBox(height: 10),
           _ProfileActionTile(
@@ -229,6 +262,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/helper/snack_bar_helper.dart';
 import '../../../core/router/app_router.dart';
 import '../../profile/providers/meetly_user_provider.dart';
 
@@ -87,17 +88,13 @@ class _MeetlyProfileSetupScreenState
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open gallery: $e')),
-      );
+      AppSnackBar.error(context, 'Could not open gallery: $e');
     }
   }
 
   void _removePhoto(int index) {
     if (_photos.length <= 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Keep at least 1 profile photo.')),
-      );
+      AppSnackBar.warning(context, 'Keep at least 1 profile photo.');
       return;
     }
     setState(() => _photos.removeAt(index));
@@ -128,15 +125,14 @@ class _MeetlyProfileSetupScreenState
     final bio = _bioController.text.trim();
 
     if (name.length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('First name must be at least 2 characters.')),
+      AppSnackBar.warning(
+        context,
+        'First name must be at least 2 characters.',
       );
       return;
     }
     if (dob.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select your date of birth.')),
-      );
+      AppSnackBar.warning(context, 'Please select your date of birth.');
       return;
     }
 
@@ -152,9 +148,7 @@ class _MeetlyProfileSetupScreenState
             photos: _photos,
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile & photos saved!')),
-      );
+      AppSnackBar.success(context, 'Profile & photos saved!');
       if (context.canPop()) {
         context.pop();
       } else {
@@ -162,9 +156,7 @@ class _MeetlyProfileSetupScreenState
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      AppSnackBar.error(context, e.toString());
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

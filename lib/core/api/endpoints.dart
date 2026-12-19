@@ -1,5 +1,5 @@
 class Endpoints {
-  static const String baseUrl = "https://dice-corrections-searched-verse.trycloudflare.com/api"; 
+  static const String baseUrl = "https://ebook-ticket-generally-copyrighted.trycloudflare.com/api";
 
   // Auth
   static const String registerOwner = "/auth/register-owner";
@@ -31,4 +31,10 @@ class Endpoints {
   static const String profileMe = "/profiles/me";
   static const String photoPresignedUrl = "/profiles/photos/presigned-url";
   static const String profileLocation = "/profiles/location";
+
+  // Step 3: Interests & Hobbies
+  static const String interestsCatalog = "/interests/catalog";
+  static const String myInterests = "/users/me/interests";
+  static const String myInterestsVisibility = "/users/me/interests/visibility";
+  static const String interestSuggestions = "/interests/suggestions";
 }
